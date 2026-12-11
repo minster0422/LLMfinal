@@ -1,0 +1,44 @@
+{
+  "metadata": {"title": "마지막 산소", "theme": "폐쇄 직전의 우주 정거장", "estimated_minutes": 5},
+  "resources": [
+    {"id": "oxygen", "label": "산소", "initial": 6, "min": 0, "max": 10},
+    {"id": "trust", "label": "신뢰", "initial": 5, "min": 0, "max": 10}
+  ],
+  "start_node": "alarm",
+  "nodes": [
+    {
+      "id": "alarm",
+      "text": "정거장 폐쇄 경보가 울리고, 구조선에는 두 자리만 남았다.",
+      "choices": [
+        {"id": "share", "text": "상황을 공개한다", "effects": {"oxygen": -1, "trust": 2}, "next": {"type": "node", "id": "reactor"}},
+        {"id": "hide", "text": "정보를 숨기고 먼저 이동한다", "effects": {"oxygen": 1, "trust": -2}, "next": {"type": "node", "id": "corridor"}}
+      ]
+    },
+    {
+      "id": "reactor",
+      "text": "원자로를 수동으로 안정화하면 모두가 탈출할 시간을 벌 수 있다.",
+      "choices": [
+        {"id": "repair", "text": "산소를 쓰며 수리한다", "effects": {"oxygen": -3, "trust": 2}, "next": {"type": "ending", "id": "together"}},
+        {"id": "retreat", "text": "수리를 포기하고 구조선으로 간다", "effects": {"oxygen": 1, "trust": -3}, "next": {"type": "ending", "id": "alone"}}
+      ]
+    },
+    {
+      "id": "corridor",
+      "text": "통로에서 뒤처진 정비사를 발견한다.",
+      "choices": [
+        {"id": "help", "text": "함께 돌아가 원자로를 수리한다", "effects": {"oxygen": -2, "trust": 3}, "next": {"type": "node", "id": "reactor"}},
+        {"id": "leave", "text": "혼자 구조선에 오른다", "effects": {"oxygen": 1, "trust": -3}, "next": {"type": "ending", "id": "drift"}}
+      ]
+    }
+  ],
+  "endings": [
+    {"id": "together", "title": "함께 귀환", "text": "원자로가 안정되고 승무원 전원이 구조된다."},
+    {"id": "alone", "title": "두 자리", "text": "당신은 살아남지만 정거장은 사라진다."},
+    {"id": "drift", "title": "신뢰 없는 생존", "text": "구조선은 출발하지만 누구도 당신을 믿지 않는다."}
+  ],
+  "design_notes": [
+    {"constraint": "자원은 산소와 신뢰 두 개만 사용한다.", "evidence_ids": ["alarm", "reactor", "corridor"]},
+    {"constraint": "단기 이익과 장기 위험이 충돌한다.", "evidence_ids": ["alarm", "corridor"]},
+    {"constraint": "세 가지 결말을 제공한다.", "evidence_ids": ["together", "alone", "drift"]}
+  ]
+}

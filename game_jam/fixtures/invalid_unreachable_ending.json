@@ -1,0 +1,14 @@
+{
+  "metadata": {"title": "숨은 결말", "theme": "검증 fixture", "estimated_minutes": 3},
+  "resources": [{"id": "energy", "label": "에너지", "initial": 5, "min": 0, "max": 10}],
+  "start_node": "start",
+  "nodes": [
+    {"id": "start", "text": "시작", "choices": [{"id": "go", "text": "이동", "effects": {"energy": -1}, "next": {"type": "node", "id": "finish"}}]},
+    {"id": "finish", "text": "마지막 선택", "choices": [{"id": "end", "text": "종료", "effects": {"energy": -1}, "next": {"type": "ending", "id": "visible"}}]}
+  ],
+  "endings": [
+    {"id": "visible", "title": "보이는 결말", "text": "도달 가능"},
+    {"id": "hidden", "title": "숨은 결말", "text": "도달 불가능"}
+  ],
+  "design_notes": [{"constraint": "두 결말", "evidence_ids": ["visible", "hidden"]}]
+}

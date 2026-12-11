@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent Arena 통합 시연</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172033;
+      --muted: #64748b;
+      --navy: #173f7a;
+      --navy-soft: #eef4fb;
+      --line: #d8e0ea;
+      --paper: #ffffff;
+      --page: #f4f6f9;
+      --green: #0a7f57;
+      --red: #b42318;
+      --amber: #9a6700;
+      --agent-a: #315ea8;
+      --agent-b: #7b4fa3;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, "Malgun Gothic", sans-serif;
+      color: var(--ink);
+      background: var(--page);
+    }
+    button { font: inherit; }
+    .shell { width: min(1240px, calc(100% - 40px)); margin: 24px auto 40px; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-end;
+      margin-bottom: 18px;
+    }
+    .kicker { margin: 0 0 7px; color: var(--navy); font-size: 14px; font-weight: 700; }
+    h1 { margin: 0; font-size: clamp(28px, 4vw, 44px); letter-spacing: -1.4px; }
+    .subtitle { margin: 8px 0 0; color: var(--muted); font-size: 16px; line-height: 1.55; }
+    .source-note {
+      flex: none;
+      max-width: 320px;
+      padding: 10px 12px;
+      border: 1px solid #b8cbe2;
+      background: var(--navy-soft);
+      color: var(--navy);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+    .tab {
+      width: auto;
+      padding: 12px 18px;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .tab[aria-selected="true"] { color: var(--navy); border-bottom-color: var(--navy); }
+    .view[hidden] { display: none; }
+    .panel { border: 1px solid var(--line); background: var(--paper); }
+
+    .play-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(300px, .72fr);
+      gap: 16px;
+    }
+    .game-stage { min-height: 540px; padding: 32px; }
+    .scene-label { margin: 0 0 18px; color: var(--navy); font-size: 14px; font-weight: 700; letter-spacing: .08em; }
+    .scene-text { margin: 0; min-height: 125px; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.52; letter-spacing: -.45px; }
+    .translation { margin: 16px 0 0; color: var(--muted); font-size: 16px; line-height: 1.65; }
+    .choices { display: grid; gap: 11px; margin-top: 28px; }
+    .choice {
+      width: 100%;
+      padding: 17px 19px;
+      border: 1px solid #b8c8da;
+      background: #fff;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      font-size: 17px;
+      font-weight: 700;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+    .choice:hover, .choice:focus-visible { background: var(--navy-soft); border-color: var(--navy); outline: none; transform: translateY(-1px); }
+    .choice small { display: block; margin-top: 7px; color: var(--muted); font-size: 14px; font-weight: 400; }
+    .restart { background: var(--navy); color: white; text-align: center; }
+    .play-side { padding: 25px; }
+    .resource-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+    .resource-value { color: var(--navy); font-size: 26px; font-weight: 700; }
+    .track { height: 11px; margin-top: 9px; overflow: hidden; background: #e7edf4; }
+    .fill { height: 100%; background: var(--navy); transition: width .2s ease; }
+    h2 { margin: 30px 0 12px; font-size: 18px; }
+    .history { margin: 0; padding-left: 22px; }
+    .history li { margin-bottom: 12px; line-height: 1.5; }
+    .empty { color: var(--muted); }
+    .notice { margin-top: 28px; padding: 13px 14px; background: #f8fafc; color: #475569; font-size: 14px; line-height: 1.55; }
+    .success { color: var(--green); }
+    .failure { color: var(--amber); }
+
+    .trace-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(290px, .72fr); gap: 16px; }
+    .trace-main, .trace-side, .structure { padding: 28px; }
+    .section-title { margin: 0 0 8px; font-size: 24px; }
+    .section-lead { margin: 0 0 22px; color: var(--muted); font-size: 16px; line-height: 1.6; }
+    .timeline { display: grid; gap: 10px; }
+    .trace-row {
+      display: grid;
+      grid-template-columns: 72px 92px minmax(0, 1fr) 74px;
+      gap: 12px;
+      align-items: center;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .round { color: var(--muted); font-size: 14px; font-weight: 700; }
+    .agent { display: inline-flex; justify-content: center; padding: 7px 9px; color: #fff; font-size: 14px; font-weight: 700; }
+    .agent-a { background: var(--agent-a); }
+    .agent-b { background: var(--agent-b); }
+    .action strong { display: block; margin-bottom: 4px; font-size: 16px; }
+    .action span { color: var(--muted); font-size: 14px; line-height: 1.45; }
+    .status { text-align: right; font-size: 14px; font-weight: 700; }
+    .ok { color: var(--green); }
+    .invalid { color: var(--red); }
+    .metric-list { display: grid; gap: 10px; margin-top: 20px; }
+    .metric { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid #e9edf2; }
+    .metric span { color: var(--muted); }
+    .metric strong { text-align: right; }
+    .interpretation { margin-top: 22px; padding: 15px; border-left: 4px solid var(--navy); background: var(--navy-soft); line-height: 1.6; }
+
+    .structure-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .structure-card { padding: 20px; border: 1px solid var(--line); }
+    .structure-card h3 { margin: 0 0 13px; font-size: 19px; }
+    .structure-card ul { margin: 0; padding-left: 20px; }
+    .structure-card li { margin: 9px 0; line-height: 1.5; }
+    .fixed { border-top: 5px solid #64748b; }
+    .generated { border-top: 5px solid var(--navy); }
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 24px;
+    }
+    .flow-step { position: relative; padding: 17px; border: 1px solid var(--line); background: #f8fafc; text-align: center; line-height: 1.45; }
+    .flow-step:not(:last-child)::after { content: "→"; position: absolute; right: -16px; top: 50%; z-index: 2; transform: translateY(-50%); color: var(--muted); font-size: 20px; }
+    .footnote { margin: 18px 0 0; color: var(--muted); font-size: 13px; line-height: 1.55; }
+
+    @media (max-width: 900px) {
+      .shell { width: min(100% - 24px, 720px); margin-top: 14px; }
+      .topbar { display: block; }
+      .source-note { max-width: none; margin-top: 14px; }
+      .play-layout, .trace-layout { grid-template-columns: 1fr; }
+      .game-stage { min-height: auto; padding: 24px; }
+      .trace-row { grid-template-columns: 60px 84px minmax(0, 1fr); }
+      .status { grid-column: 3; text-align: left; }
+      .structure-grid { grid-template-columns: 1fr; }
+      .flow { grid-template-columns: 1fr; }
+      .flow-step:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -21px; transform: translateX(50%); }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topbar">
+      <div>
+        <p class="kicker">Agent Arena · 발표 후 보강 데모</p>
+        <h1>역할을 정하지 않아도 AI는 팀이 될까?</h1>
+        <p class="subtitle">실제 생성된 게임을 플레이하고, 두 에이전트가 공동 작업공간을 채운 순서를 함께 확인합니다.</p>
+      </div>
+      <div class="source-note">저장된 실험 결과를 재생하는 오프라인 시연입니다. 현재 화면에서 새 LLM 추론을 실행하지 않으므로 GPU와 인터넷이 필요하지 않습니다.</div>
+    </div>
+
+    <nav class="tabs" aria-label="시연 화면 선택">
+      <button class="tab" type="button" data-view="play" aria-selected="true">1. 게임 플레이</button>
+      <button class="tab" type="button" data-view="trace" aria-selected="false">2. 생성 과정</button>
+      <button class="tab" type="button" data-view="structure" aria-selected="false">3. 고정 틀과 생성 내용</button>
+    </nav>
+
+    <section class="view" id="view-play">
+      <div class="play-layout">
+        <section class="panel game-stage">
+          <p class="scene-label" id="scene-label"></p>
+          <p class="scene-text" id="scene-text"></p>
+          <p class="translation" id="scene-translation"></p>
+          <div class="choices" id="choices"></div>
+        </section>
+        <aside class="panel play-side">
+          <div class="resource-head"><span id="resource-label"></span><span class="resource-value" id="resource-value"></span></div>
+          <div class="track" aria-hidden="true"><div class="fill" id="resource-fill"></div></div>
+          <h2>선택 기록</h2>
+          <ol class="history" id="history"></ol>
+          <div class="notice"><strong>이 화면이 보여주는 것</strong><br>에이전트가 채운 제목, 장면, 선택지, 엔딩이 하나의 실행 가능한 게임으로 연결되는지 직접 확인합니다.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-trace" hidden>
+      <div class="trace-layout">
+        <section class="panel trace-main">
+          <h2 class="section-title">첫 3라운드의 실제 편집 순서</h2>
+          <p class="section-lead">역할은 미리 지정하지 않았습니다. 각 에이전트는 현재 공동 상태와 남은 빈칸을 보고 다음 편집 도구를 선택했습니다.</p>
+          <div class="timeline" id="timeline"></div>
+        </section>
+        <aside class="panel trace-side">
+          <h2 class="section-title">관찰 결과</h2>
+          <div class="metric-list">
+            <div class="metric"><span>최종 게임</span><strong>스키마 유효</strong></div>
+            <div class="metric"><span>남은 빈칸</span><strong>0개</strong></div>
+            <div class="metric"><span>핵심 편집</span><strong>5회 성공</strong></div>
+            <div class="metric"><span>형식 오류</span><strong>1회</strong></div>
+            <div class="metric"><span>직접 메시지</span><strong>0회</strong></div>
+          </div>
+          <div class="interpretation"><strong>해석</strong><br>화려한 대화가 아니라, 한 에이전트가 남긴 편집 결과가 즉시 공동 상태에 반영되고 다른 에이전트가 남은 작업을 이어받는 방식으로 분업이 나타났습니다.</div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-structure" hidden>
+      <div class="panel structure">
+        <h2 class="section-title">무엇을 정해 두고, 무엇을 LLM이 만들었나?</h2>
+        <p class="section-lead">완전히 자유로운 코드 생성 대신, 항상 실행 가능한 비교를 위해 작은 게임 골격과 편집 도구만 고정했습니다.</p>
+        <div class="structure-grid">
+          <article class="structure-card fixed">
+            <h3>실험자가 고정한 구조</h3>
+            <ul>
+              <li>장면 2개: <code>start</code>, <code>crossroads</code></li>
+              <li>엔딩 2개: <code>success</code>, <code>retreat</code></li>
+              <li>각 장면의 선택지 2개와 Energy 규칙</li>
+              <li>허용된 편집 도구와 JSON 스키마 검증</li>
+            </ul>
+          </article>
+          <article class="structure-card generated">
+            <h3>LLM 에이전트가 생성한 내용</h3>
+            <ul>
+              <li>게임 제목, 주제, 예상 플레이 시간</li>
+              <li>두 장면의 상황 설명과 선택지 문구</li>
+              <li>성공 엔딩과 후퇴 엔딩의 제목·서술</li>
+              <li>어느 에이전트가 어느 빈칸을 먼저 채울지</li>
+            </ul>
+          </article>
+        </div>
+        <div class="flow" aria-label="게임 구조">
+          <div class="flow-step"><strong>시작 장면</strong><br>벽의 기호 조사</div>
+          <div class="flow-step"><strong>갈림길 장면</strong><br>잠긴 문 또는 통로</div>
+          <div class="flow-step"><strong>성공 엔딩</strong><br>문을 열고 탈출</div>
+          <div class="flow-step"><strong>후퇴 엔딩</strong><br>단서를 더 모으기로 결정</div>
+        </div>
+        <p class="footnote">이 데모는 새로운 범용 게임 생성기를 주장하지 않습니다. 동일한 작은 산출물을 단독, 고정 역할, 자율 조직 조건에서 만들게 하여 행동 수, 토큰, 시간과 완성 여부를 비교하기 위한 통제된 과제입니다.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const GAME = {
+      metadata: {
+        title: "Team Escape Room",
+        theme: "Escape from a mysterious room using teamwork and problem-solving skills",
+        estimated_minutes: 10
+      },
+      resources: [{ id: "energy", label: "Energy", initial: 0, min: -20, max: 20 }],
+      start_node: "start",
+      nodes: [
+        {
+          id: "start",
+          text: "You find yourself in a dimly lit room with no windows. Strange symbols are etched into the walls, and a faint echo of footsteps can be heard in the distance. What do you do?",
+          ko: "창문 없는 어두운 방에서 깨어났습니다. 벽에는 낯선 기호가 새겨져 있고 멀리서 발소리가 들립니다.",
+          choices: [
+            { id: "start_primary", text: "Investigate the symbols on the wall", ko: "벽의 기호를 조사한다", effects: { energy: -1 }, next: { type: "node", id: "crossroads" } },
+            { id: "start_retreat", text: "Listen for the source of the footsteps", ko: "발소리가 나는 방향을 확인한다", effects: { energy: 1 }, next: { type: "ending", id: "retreat" } }
+          ]
+        },
+        {
+          id: "crossroads",
+          text: "You come to a fork in the path, with one leading to a locked door and the other to a dark passage. Which way do you go?",
+          ko: "갈림길에 도착했습니다. 한쪽에는 잠긴 문이, 다른 쪽에는 어두운 통로가 있습니다.",
+          choices: [
+            { id: "crossroads_primary", text: "Unlock the door", ko: "잠긴 문을 연다", effects: { energy: -1 }, next: { type: "ending", id: "success" } },
+            { id: "crossroads_retreat", text: "Enter the dark passage", ko: "어두운 통로로 들어간다", effects: { energy: 1 }, next: { type: "ending", id: "retreat" } }
+          ]
+        }
+      ],
+      endings: [
+        { id: "success", title: "Escape Success", koTitle: "탈출 성공", text: "You and your team successfully escape the mysterious room, using your teamwork and problem-solving skills to unlock the door and find the exit. Congratulations!", ko: "팀워크와 문제 해결 능력으로 문을 열고 방을 탈출했습니다." },
+        { id: "retreat", title: "Retreat", koTitle: "후퇴", text: "You decide to retreat and regroup before attempting to solve the puzzle again. You carefully make your way back to the starting point, hoping to gather more clues and prepare for a better attempt next time.", ko: "더 많은 단서를 모아 다시 도전하기 위해 시작 지점으로 돌아갑니다." }
+      ]
+    };
+
+    const TRACE = [
+      { round: 1, agent: "B", title: "게임 콘셉트 설정", detail: "제목, 주제, 플레이 시간, Energy 명칭", status: "유효" },
+      { round: 1, agent: "A", title: "시작 장면 편집", detail: "상황 설명과 두 선택지 작성", status: "유효" },
+      { round: 2, agent: "A", title: "갈림길 장면 편집", detail: "두 번째 장면과 두 선택지 작성", status: "유효" },
+      { round: 2, agent: "B", title: "성공 엔딩 편집", detail: "탈출 성공 제목과 서술 작성", status: "유효" },
+      { round: 3, agent: "A", title: "후퇴 엔딩 편집 시도", detail: "필수 source_ids 누락으로 적용되지 않음", status: "형식 오류" },
+      { round: 3, agent: "B", title: "후퇴 엔딩 완성", detail: "남은 엔딩을 유효한 형식으로 작성", status: "유효" }
+    ];
+
+    const nodes = new Map(GAME.nodes.map(item => [item.id, item]));
+    const endings = new Map(GAME.endings.map(item => [item.id, item]));
+    const resource = GAME.resources[0];
+    let currentNodeId = GAME.start_node;
+    let currentEndingId = null;
+    let energy = resource.initial;
+    let history = [];
+
+    const ui = {
+      sceneLabel: document.querySelector("#scene-label"),
+      sceneText: document.querySelector("#scene-text"),
+      sceneTranslation: document.querySelector("#scene-translation"),
+      choices: document.querySelector("#choices"),
+      resourceLabel: document.querySelector("#resource-label"),
+      resourceValue: document.querySelector("#resource-value"),
+      resourceFill: document.querySelector("#resource-fill"),
+      history: document.querySelector("#history"),
+      timeline: document.querySelector("#timeline")
+    };
+
+    function resetGame() {
+      currentNodeId = GAME.start_node;
+      currentEndingId = null;
+      energy = resource.initial;
+      history = [];
+      renderGame();
+    }
+
+    function choose(choiceId) {
+      const node = nodes.get(currentNodeId);
+      const choice = node.choices.find(item => item.id === choiceId);
+      if (!choice) return;
+      energy += choice.effects.energy;
+      history.push({ text: choice.ko, delta: choice.effects.energy });
+      if (choice.next.type === "ending") {
+        currentEndingId = choice.next.id;
+        currentNodeId = null;
+      } else {
+        currentNodeId = choice.next.id;
+      }
+      renderGame();
+    }
+
+    function renderGame() {
+      ui.resourceLabel.textContent = resource.label;
+      ui.resourceValue.textContent = String(energy);
+      ui.resourceFill.style.width = `${((energy - resource.min) / (resource.max - resource.min)) * 100}%`;
+      ui.choices.replaceChildren();
+
+      if (currentEndingId) {
+        const ending = endings.get(currentEndingId);
+        ui.sceneLabel.textContent = `ENDING · ${ending.title.toUpperCase()}`;
+        ui.sceneLabel.className = `scene-label ${currentEndingId === "success" ? "success" : "failure"}`;
+        ui.sceneText.textContent = ending.text;
+        ui.sceneTranslation.textContent = `${ending.koTitle} — ${ending.ko}`;
+        const restart = document.createElement("button");
+        restart.type = "button";
+        restart.className = "choice restart";
+        restart.textContent = "처음부터 다시 시작";
+        restart.addEventListener("click", resetGame);
+        ui.choices.append(restart);
+      } else {
+        const node = nodes.get(currentNodeId);
+        ui.sceneLabel.textContent = `SCENE ${history.length + 1} · ${node.id.toUpperCase()}`;
+        ui.sceneLabel.className = "scene-label";
+        ui.sceneText.textContent = node.text;
+        ui.sceneTranslation.textContent = node.ko;
+        node.choices.forEach(choice => {
+          const button = document.createElement("button");
+          const sign = choice.effects.energy > 0 ? "+" : "";
+          button.type = "button";
+          button.className = "choice";
+          button.innerHTML = `<span>${choice.ko}</span><small>${choice.text} · ${resource.label} ${sign}${choice.effects.energy}</small>`;
+          button.addEventListener("click", () => choose(choice.id));
+          ui.choices.append(button);
+        });
+      }
+
+      ui.history.replaceChildren();
+      if (!history.length) {
+        const item = document.createElement("li");
+        item.className = "empty";
+        item.textContent = "선택 기록이 아직 없습니다.";
+        ui.history.append(item);
+      } else {
+        history.forEach(entry => {
+          const item = document.createElement("li");
+          const sign = entry.delta > 0 ? "+" : "";
+          item.textContent = `${entry.text} (${resource.label} ${sign}${entry.delta})`;
+          ui.history.append(item);
+        });
+      }
+    }
+
+    function renderTrace() {
+      ui.timeline.replaceChildren();
+      TRACE.forEach(entry => {
+        const row = document.createElement("div");
+        row.className = "trace-row";
+        row.innerHTML = `
+          <div class="round">ROUND ${entry.round}</div>
+          <div class="agent agent-${entry.agent.toLowerCase()}">Agent ${entry.agent}</div>
+          <div class="action"><strong>${entry.title}</strong><span>${entry.detail}</span></div>
+          <div class="status ${entry.status === "유효" ? "ok" : "invalid"}">${entry.status}</div>`;
+        ui.timeline.append(row);
+      });
+    }
+
+    function activateView(target) {
+      const allowed = new Set(["play", "trace", "structure"]);
+      const selected = allowed.has(target) ? target : "play";
+      document.querySelectorAll(".tab").forEach(item => item.setAttribute("aria-selected", String(item.dataset.view === selected)));
+      document.querySelectorAll(".view").forEach(view => { view.hidden = view.id !== `view-${selected}`; });
+    }
+
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => {
+        const target = tab.dataset.view;
+        activateView(target);
+        window.history.replaceState(null, "", `#${target}`);
+      });
+    });
+
+    renderTrace();
+    resetGame();
+    activateView(location.hash.slice(1));
+  </script>
+</body>
+</html>

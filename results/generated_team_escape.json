@@ -1,0 +1,73 @@
+{
+  "metadata": {
+    "title": "Team Escape Room",
+    "theme": "Escape from a mysterious room using teamwork and problem-solving skills",
+    "estimated_minutes": 10
+  },
+  "resources": [
+    {
+      "id": "energy",
+      "label": "Energy",
+      "initial": 0,
+      "min": -20,
+      "max": 20
+    }
+  ],
+  "start_node": "start",
+  "nodes": [
+    {
+      "id": "start",
+      "text": "You find yourself in a dimly lit room with no windows. Strange symbols are etched into the walls, and a faint echo of footsteps can be heard in the distance. What do you do?",
+      "choices": [
+        {
+          "id": "start_primary",
+          "text": "Investigate the symbols on the wall",
+          "effects": {"energy": -1},
+          "next": {"type": "node", "id": "crossroads"}
+        },
+        {
+          "id": "start_retreat",
+          "text": "Listen for the source of the footsteps",
+          "effects": {"energy": 1},
+          "next": {"type": "ending", "id": "retreat"}
+        }
+      ]
+    },
+    {
+      "id": "crossroads",
+      "text": "You come to a fork in the path, with one leading to a locked door and the other to a dark passage. Which way do you go?",
+      "choices": [
+        {
+          "id": "crossroads_primary",
+          "text": "Unlock the door",
+          "effects": {"energy": -1},
+          "next": {"type": "ending", "id": "success"}
+        },
+        {
+          "id": "crossroads_retreat",
+          "text": "Enter the dark passage",
+          "effects": {"energy": 1},
+          "next": {"type": "ending", "id": "retreat"}
+        }
+      ]
+    }
+  ],
+  "endings": [
+    {
+      "id": "success",
+      "title": "Escape Success",
+      "text": "You and your team successfully escape the mysterious room, using your teamwork and problem-solving skills to unlock the door and find the exit. Congratulations!"
+    },
+    {
+      "id": "retreat",
+      "title": "Retreat",
+      "text": "You decide to retreat and regroup before attempting to solve the puzzle again. You carefully make your way back to the starting point, hoping to gather more clues and prepare for a better attempt next time."
+    }
+  ],
+  "design_notes": [
+    {
+      "constraint": "Starter template keeps the game executable.",
+      "evidence_ids": ["start"]
+    }
+  ]
+}

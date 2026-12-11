@@ -1,0 +1,43 @@
+{
+  "metadata": {"title": "자정의 도서관", "theme": "폐관 전 사라진 기록을 복원하는 선택", "estimated_minutes": 4},
+  "resources": [
+    {"id": "time", "label": "남은 시간", "initial": 7, "min": 0, "max": 10},
+    {"id": "evidence", "label": "근거", "initial": 2, "min": 0, "max": 10}
+  ],
+  "start_node": "desk",
+  "nodes": [
+    {
+      "id": "desk",
+      "text": "반납대에서 서로 다른 날짜가 적힌 기록 두 장을 발견했다.",
+      "choices": [
+        {"id": "compare", "text": "두 기록을 대조한다", "effects": {"time": -2, "evidence": 3}, "next": {"type": "node", "id": "archive"}},
+        {"id": "rush", "text": "최신 기록만 믿고 지하로 간다", "effects": {"time": 1, "evidence": -1}, "next": {"type": "node", "id": "basement"}}
+      ]
+    },
+    {
+      "id": "archive",
+      "text": "색인과 실제 서가 번호가 다르다는 사실을 확인했다.",
+      "choices": [
+        {"id": "correct", "text": "색인을 수정하고 기록을 공개한다", "effects": {"time": -2, "evidence": 2}, "next": {"type": "ending", "id": "restored"}},
+        {"id": "keep", "text": "기록을 개인적으로 보관한다", "effects": {"time": 1, "evidence": -2}, "next": {"type": "ending", "id": "secret"}}
+      ]
+    },
+    {
+      "id": "basement",
+      "text": "지하 서고의 잠금 장치는 근거 번호를 요구한다.",
+      "choices": [
+        {"id": "return", "text": "돌아가 기록을 대조한다", "effects": {"time": -3, "evidence": 2}, "next": {"type": "node", "id": "archive"}},
+        {"id": "guess", "text": "번호를 추측한다", "effects": {"time": -1, "evidence": -1}, "next": {"type": "ending", "id": "sealed"}}
+      ]
+    }
+  ],
+  "endings": [
+    {"id": "restored", "title": "복원된 목록", "text": "기록은 근거와 함께 모두에게 공개된다."},
+    {"id": "secret", "title": "개인의 기록", "text": "진실은 남지만 검증할 사람은 없다."},
+    {"id": "sealed", "title": "닫힌 서고", "text": "경보가 울리고 서고는 다시 봉인된다."}
+  ],
+  "design_notes": [
+    {"constraint": "모든 선택은 시간 또는 근거를 변화시킨다.", "evidence_ids": ["desk", "archive", "basement"]},
+    {"constraint": "근거 확인과 속도 사이의 긴장을 만든다.", "evidence_ids": ["desk", "basement"]}
+  ]
+}

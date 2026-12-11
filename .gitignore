@@ -1,0 +1,41 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+.env
+*.pem
+*.key
+
+# Local model and cache files
+.cache/
+*.safetensors
+*.gguf
+*.onnx
+*.pt
+*.pth
+
+# Intermediate server deployment archives and staging trees at project root
+/*.zip
+/*_staging*/
+/analysis_run*/
+/analysis_quick_comparison_*/
+/analysis_more_seeds_*/
+/analysis_final_order_check_*/
+/analysis_shared_visibility_*/
+/analysis_shared_visibility_more_*/
+/pilot_results_rehearsal*.json
+
+# Local presentation audio evidence; keep transcripts and review notes
+/evidence/presentation_feedback/audio/*.wav
+/evidence/presentation_feedback/audio/*.m4a
+/evidence/presentation_feedback/transcript/
+/evidence/presentation_feedback/transcript_qa/
+/evidence/presentation_feedback/CORRECTED_QA_TRANSCRIPT.md
+/evidence/presentation_feedback/SHA256SUMS_LOCAL.txt
+
+# Keep curated evidence archives even though root deployment ZIPs are ignored
+!/evidence/raw/**/*.zip
+!/evidence/raw/**/*.tar.gz

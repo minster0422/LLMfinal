@@ -1,0 +1,6 @@
+-r requirements.txt
+transformers>=4.48,<5
+accelerate>=0.30
+safetensors>=0.4
+torch>=2.1
+bitsandbytes>=0.43.1

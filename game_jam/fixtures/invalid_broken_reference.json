@@ -1,0 +1,14 @@
+{
+  "metadata": {"title": "끊어진 게임", "theme": "검증 fixture", "estimated_minutes": 3},
+  "resources": [{"id": "energy", "label": "에너지", "initial": 5, "min": 0, "max": 10}],
+  "start_node": "start",
+  "nodes": [
+    {"id": "start", "text": "시작", "choices": [{"id": "go", "text": "이동", "effects": {"energy": -1}, "next": {"type": "node", "id": "missing"}}]},
+    {"id": "unused", "text": "사용되지 않음", "choices": [{"id": "end", "text": "종료", "effects": {"energy": -1}, "next": {"type": "ending", "id": "done"}}]}
+  ],
+  "endings": [
+    {"id": "done", "title": "완료", "text": "완료"},
+    {"id": "other", "title": "다른 결말", "text": "다른 결말"}
+  ],
+  "design_notes": [{"constraint": "fixture", "evidence_ids": ["start"]}]
+}

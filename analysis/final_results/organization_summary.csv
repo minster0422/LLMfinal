@@ -1,0 +1,4 @@
+﻿condition,n,valid_n,actions_mean,actions_sd,tokens_mean,tokens_sd,seconds_mean,seconds_sd
+solo,4,4,5.000,0.000,9747.000,0.000,29.101,3.731
+fixed_roles,4,4,5.500,0.577,9876.250,981.041,28.175,2.557
+free_organization,4,4,5.000,0.000,9822.500,22.293,28.763,0.316

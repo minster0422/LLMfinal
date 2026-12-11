@@ -1,0 +1,18 @@
+{
+  "metadata": {"title": "끝없는 복도", "theme": "검증 fixture", "estimated_minutes": 3},
+  "resources": [{"id": "energy", "label": "에너지", "initial": 5, "min": 0, "max": 10}],
+  "start_node": "start",
+  "nodes": [
+    {"id": "start", "text": "갈림길", "choices": [
+      {"id": "safe", "text": "끝낸다", "effects": {"energy": -1}, "next": {"type": "ending", "id": "done"}},
+      {"id": "trap", "text": "복도로 간다", "effects": {"energy": -1}, "next": {"type": "node", "id": "loop_a"}}
+    ]},
+    {"id": "loop_a", "text": "복도 A", "choices": [{"id": "next", "text": "계속", "effects": {"energy": -1}, "next": {"type": "node", "id": "loop_b"}}]},
+    {"id": "loop_b", "text": "복도 B", "choices": [{"id": "next", "text": "계속", "effects": {"energy": -1}, "next": {"type": "node", "id": "loop_a"}}]}
+  ],
+  "endings": [
+    {"id": "done", "title": "완료", "text": "도달 가능"},
+    {"id": "unused", "title": "미사용", "text": "두 번째 결말"}
+  ],
+  "design_notes": [{"constraint": "fixture", "evidence_ids": ["start", "done"]}]
+}

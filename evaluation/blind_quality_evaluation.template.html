@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>선택형 게임 블라인드 품질 평가</title>
+  <style>
+    :root { color-scheme: light; --ink:#172033; --muted:#64748b; --navy:#173f7a; --line:#d7e0eb; --page:#f4f6f9; --paper:#fff; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family:Arial,"Malgun Gothic",sans-serif; color:var(--ink); background:var(--page); }
+    main { width:min(1080px,calc(100% - 32px)); margin:24px auto 48px; }
+    header { margin-bottom:18px; }
+    h1 { margin:0 0 8px; font-size:clamp(27px,4vw,40px); letter-spacing:-1px; }
+    .lead { margin:0; color:var(--muted); font-size:16px; line-height:1.6; }
+    .progress { display:flex; justify-content:space-between; gap:16px; margin:18px 0 8px; font-weight:700; }
+    .track { height:10px; overflow:hidden; background:#dfe6ee; }
+    .fill { height:100%; background:var(--navy); transition:width .2s; }
+    .layout { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(320px,.72fr); gap:16px; margin-top:18px; }
+    .panel { border:1px solid var(--line); background:var(--paper); padding:26px; }
+    .blind-id { margin:0 0 8px; color:var(--navy); font-weight:700; }
+    h2 { margin:0 0 6px; font-size:27px; }
+    .theme { margin:0 0 22px; color:var(--muted); line-height:1.55; }
+    .block { margin:0 0 14px; padding:17px; border:1px solid var(--line); }
+    .block h3 { margin:0 0 8px; font-size:17px; }
+    .block p { margin:0 0 10px; line-height:1.55; }
+    .block ul { margin:0; padding-left:20px; color:#334155; }
+    .block li { margin:6px 0; line-height:1.45; }
+    .criterion { margin-bottom:19px; }
+    .criterion label { display:block; margin-bottom:7px; font-weight:700; line-height:1.4; }
+    select, textarea, input { width:100%; border:1px solid #b8c8da; background:#fff; color:var(--ink); font:inherit; }
+    select, input { height:44px; padding:0 10px; }
+    textarea { min-height:92px; padding:10px; resize:vertical; }
+    .help { margin:4px 0 0; color:var(--muted); font-size:13px; line-height:1.45; }
+    .controls { display:flex; gap:9px; margin-top:20px; }
+    button { padding:12px 15px; border:1px solid var(--navy); background:#fff; color:var(--navy); cursor:pointer; font:inherit; font-weight:700; }
+    button.primary { background:var(--navy); color:#fff; }
+    button:disabled { opacity:.4; cursor:not-allowed; }
+    .export { margin-top:12px; width:100%; }
+    .notice { margin-top:16px; padding:12px; background:#eef4fb; color:#173f7a; font-size:14px; line-height:1.5; }
+    @media(max-width:820px){ .layout{grid-template-columns:1fr}.panel{padding:20px} }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>선택형 게임 블라인드 품질 평가</h1>
+      <p class="lead">각 게임이 어떤 실험 조건에서 만들어졌는지는 공개하지 않습니다. 게임 내용만 읽고 네 항목을 1점에서 5점으로 평가해 주세요.</p>
+    </header>
+    <div class="progress"><span id="position"></span><span id="complete-count"></span></div>
+    <div class="track"><div class="fill" id="progress-fill"></div></div>
+
+    <div class="layout">
+      <section class="panel" aria-live="polite">
+        <p class="blind-id" id="blind-id"></p>
+        <h2 id="game-title"></h2>
+        <p class="theme" id="game-theme"></p>
+        <div id="game-content"></div>
+      </section>
+      <aside class="panel">
+        <div class="criterion">
+          <label for="coherence">1. 이야기 일관성</label>
+          <select id="coherence"><option value="">점수 선택</option></select>
+          <p class="help">장면, 선택지, 엔딩이 같은 이야기로 자연스럽게 이어지는가?</p>
+        </div>
+        <div class="criterion">
+          <label for="choice">2. 선택지의 의미</label>
+          <select id="choice"><option value="">점수 선택</option></select>
+          <p class="help">두 선택지가 서로 구분되고 실제로 고민할 이유가 있는가?</p>
+        </div>
+        <div class="criterion">
+          <label for="connection">3. 장면과 엔딩의 연결</label>
+          <select id="connection"><option value="">점수 선택</option></select>
+          <p class="help">선택의 결과로 성공·후퇴 엔딩이 납득되는가?</p>
+        </div>
+        <div class="criterion">
+          <label for="interest">4. 흥미</label>
+          <select id="interest"><option value="">점수 선택</option></select>
+          <p class="help">짧은 게임이라도 다음 내용을 보고 싶게 만드는가?</p>
+        </div>
+        <div class="criterion">
+          <label for="comment">선택 의견</label>
+          <textarea id="comment" placeholder="좋았던 점이나 어색한 점을 적어 주세요."></textarea>
+        </div>
+        <div class="controls">
+          <button id="prev" type="button">이전 게임</button>
+          <button id="next" class="primary" type="button">저장하고 다음</button>
+        </div>
+        <button id="export" class="export" type="button">평가 결과 CSV 내려받기</button>
+        <div class="notice">점수는 이 브라우저의 localStorage에 임시 저장됩니다. 모든 평가가 끝나면 CSV를 내려받아 전달해 주세요.</div>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    const GAMES = __BLIND_GAMES_JSON__;
+    const SCORE_KEYS = ["coherence", "choice", "connection", "interest"];
+    const STORAGE_KEY = "agent-arena-blind-quality-v1";
+    let current = 0;
+    let ratings = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+
+    const ui = Object.fromEntries([
+      "position","complete-count","progress-fill","blind-id","game-title","game-theme","game-content",
+      "coherence","choice","connection","interest","comment","prev","next","export"
+    ].map(id => [id, document.getElementById(id)]));
+
+    SCORE_KEYS.forEach(key => {
+      for (let score = 1; score <= 5; score += 1) {
+        const option = document.createElement("option");
+        option.value = String(score);
+        option.textContent = `${score}점`;
+        ui[key].append(option);
+      }
+    });
+
+    function block(title, text, choices = []) {
+      const section = document.createElement("section");
+      section.className = "block";
+      const heading = document.createElement("h3");
+      heading.textContent = title;
+      const paragraph = document.createElement("p");
+      paragraph.textContent = text;
+      section.append(heading, paragraph);
+      if (choices.length) {
+        const list = document.createElement("ul");
+        choices.forEach(choice => {
+          const item = document.createElement("li");
+          item.textContent = choice.text;
+          list.append(item);
+        });
+        section.append(list);
+      }
+      return section;
+    }
+
+    function isComplete(value) {
+      return SCORE_KEYS.every(key => value && value[key]);
+    }
+
+    function saveCurrent(requireComplete = false) {
+      const id = GAMES[current].blind_id;
+      const value = Object.fromEntries(SCORE_KEYS.map(key => [key, ui[key].value]));
+      value.comment = ui.comment.value.trim();
+      if (requireComplete && !isComplete(value)) {
+        alert("네 가지 점수를 모두 선택해 주세요.");
+        return false;
+      }
+      ratings[id] = value;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(ratings));
+      return true;
+    }
+
+    function render() {
+      const item = GAMES[current];
+      const game = item.game;
+      ui.position.textContent = `${current + 1} / ${GAMES.length}`;
+      const complete = GAMES.filter(entry => isComplete(ratings[entry.blind_id])).length;
+      ui["complete-count"].textContent = `평가 완료 ${complete}개`;
+      ui["progress-fill"].style.width = `${(complete / GAMES.length) * 100}%`;
+      ui["blind-id"].textContent = `GAME ${item.blind_id}`;
+      ui["game-title"].textContent = game.metadata.title;
+      ui["game-theme"].textContent = game.metadata.theme;
+      ui["game-content"].replaceChildren();
+      game.nodes.forEach((node, index) => ui["game-content"].append(block(`장면 ${index + 1}`, node.text, node.choices)));
+      game.endings.forEach(ending => ui["game-content"].append(block(`엔딩 · ${ending.title}`, ending.text)));
+      const saved = ratings[item.blind_id] || {};
+      SCORE_KEYS.forEach(key => { ui[key].value = saved[key] || ""; });
+      ui.comment.value = saved.comment || "";
+      ui.prev.disabled = current === 0;
+      ui.next.textContent = current === GAMES.length - 1 ? "평가 저장" : "저장하고 다음";
+    }
+
+    ui.prev.addEventListener("click", () => { saveCurrent(false); current -= 1; render(); window.scrollTo({top:0,behavior:"smooth"}); });
+    ui.next.addEventListener("click", () => {
+      if (!saveCurrent(true)) return;
+      if (current < GAMES.length - 1) current += 1;
+      render();
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+    ui.export.addEventListener("click", () => {
+      saveCurrent(false);
+      const rows = [["blind_id",...SCORE_KEYS,"mean","comment"]];
+      GAMES.forEach(item => {
+        const value = ratings[item.blind_id] || {};
+        const scores = SCORE_KEYS.map(key => value[key] || "");
+        const numeric = scores.map(Number).filter(Number.isFinite).filter(Boolean);
+        const mean = numeric.length === SCORE_KEYS.length ? (numeric.reduce((a,b)=>a+b,0)/numeric.length).toFixed(2) : "";
+        rows.push([item.blind_id,...scores,mean,value.comment || ""]);
+      });
+      const csv = rows.map(row => row.map(cell => `"${String(cell).replaceAll('"','""')}"`).join(",")).join("\r\n");
+      const blob = new Blob(["\ufeff" + csv], {type:"text/csv;charset=utf-8"});
+      const link = document.createElement("a");
+      link.href = URL.createObjectURL(blob);
+      link.download = "agent_arena_blind_quality_scores.csv";
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+
+    render();
+  </script>
+</body>
+</html>

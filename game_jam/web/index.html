@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Team Lab — Game Jam Renderer</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <div class="brand"><span>AI TEAM LAB</span><strong>GAME JAM</strong></div>
+        <div class="controls">
+          <label>
+            <span class="sr-only">예제 게임</span>
+            <select id="game-select">
+              <option value="generated" selected>Team Escape Room</option>
+              <option value="station">마지막 산소</option>
+              <option value="library">자정의 도서관</option>
+              <option value="festival">비 오는 축제</option>
+            </select>
+          </label>
+          <label class="file-button">JSON 불러오기<input id="upload" type="file" accept="application/json,.json" /></label>
+          <button id="reset" class="subtle">처음부터</button>
+        </div>
+      </header>
+
+      <section class="game-grid">
+        <section class="stage">
+          <div class="game-heading">
+            <div><p id="theme"></p><h1 id="title">불러오는 중</h1></div>
+            <span id="status" class="status">READY</span>
+          </div>
+          <div id="resources" class="resources"></div>
+          <article class="scene-card">
+            <span id="scene-label" class="eyebrow">SCENE</span>
+            <p id="narrative" class="narrative"></p>
+            <div id="choices" class="choices"></div>
+          </article>
+          <div id="error" class="error" hidden></div>
+        </section>
+
+        <aside class="inspector">
+          <section>
+            <div class="panel-heading"><h2>플레이 기록</h2><span>결정론적 로그</span></div>
+            <ol id="history" class="history"></ol>
+          </section>
+          <section>
+            <div class="panel-heading"><h2>제약 근거</h2><span>결과물 계보</span></div>
+            <ul id="evidence" class="evidence"></ul>
+          </section>
+        </aside>
+      </section>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>
