@@ -17,7 +17,9 @@ DEFAULT_TARGET = DIST / "AgentArena_20221275_이민성_제출본"
 FILES = [
     ".gitignore",
     ".env.example",
+    ".github/workflows/tests.yml",
     "README.md",
+    "reproduce.py",
     "requirements.txt",
     "requirements_server.txt",
     "run_game_jam_granular_pilot.py",
@@ -42,9 +44,12 @@ FILES = [
     "docs/FINAL_REPORT_DRAFT.md",
     "docs/FINAL_SUBMISSION_SCOPE.md",
     "docs/VALIDATION_REPORT_20261205.md",
+    "docs/REPRODUCIBILITY.md",
     "evidence/README.md",
     "report/AgentArena_최종보고서_20221275_이민성.docx",
     "report/AgentArena_최종보고서_20221275_이민성.pdf",
+    "presentation/LLM_Project_20221275_이민성.pptx",
+    "presentation/LLM_Project_20221275_이민성.pdf",
 ]
 
 DIRECTORIES = [
@@ -102,10 +107,16 @@ def copy_relative(source_root: Path, target_root: Path, relative: str) -> None:
 def build_manifest(target: Path) -> None:
     rows = []
     for path in sorted(item for item in target.rglob("*") if item.is_file()):
-        if path.name == "MANIFEST_SHA256.txt":
+        relative = path.relative_to(target)
+        if (
+            path.name == "MANIFEST_SHA256.txt"
+            or ".git" in relative.parts
+            or "__pycache__" in relative.parts
+            or path.suffix in {".pyc", ".pyo"}
+        ):
             continue
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        rows.append(f"{digest}  {path.relative_to(target).as_posix()}")
+        rows.append(f"{digest}  {relative.as_posix()}")
     (target / "MANIFEST_SHA256.txt").write_text("\n".join(rows) + "\n", encoding="utf-8")
 
 

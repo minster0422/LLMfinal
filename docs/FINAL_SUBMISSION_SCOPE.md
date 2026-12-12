@@ -49,8 +49,8 @@
 ## 제출 전 검증
 
 ```powershell
-..\.venv\Scripts\python.exe -m unittest discover -s tests -v
-python scripts\build_blind_quality_evaluation.py
+python -m pip install -r requirements.txt
+python reproduce.py
 ```
 
 확인 항목:

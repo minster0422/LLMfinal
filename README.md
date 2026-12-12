@@ -150,10 +150,12 @@
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\python.exe reproduce.py
 ```
 
-전체 개발 코드의 93개 테스트와 clean 제출본의 핵심 경로 54개 테스트를 통과했습니다.
+`reproduce.py`는 선별 테스트를 실행하고, 대표 게임을 validator로 검사한 뒤, `evidence/results/`의 원본 JSON에서 최종 표와 그림을 다시 생성합니다. 성공하면 마지막에 `REPRODUCTION_PASS`가 표시됩니다. 전체 개발 코드의 93개 테스트와 clean 제출본의 핵심 경로 54개 테스트를 통과했습니다.
+
+자세한 Windows, Linux 실행 순서와 재현 범위는 [재현 안내](docs/REPRODUCIBILITY.md)에 정리했습니다.
 
 ## GPU 실험 재현
 
@@ -209,6 +211,7 @@ python run_shared_visibility_ablation.py \
 ├─ demo/                     # 실행 가능한 오프라인 통합 데모
 ├─ evidence/                 # 선별한 원본 실행 결과와 서버 환경 기록
 ├─ evaluation/               # 독립 평가자가 있을 때 사용할 보조 평가 도구
+├─ presentation/             # 최종 발표자료 PPTX와 PDF
 ├─ report/                   # 최종 보고서 DOCX와 PDF
 ├─ scripts/                  # 실험 집계, 보고서와 제출본 생성 도구
 ├─ run_game_jam_granular_pilot.py
@@ -227,8 +230,11 @@ python run_shared_visibility_ablation.py \
 
 ## 문서와 근거
 
+- [최종 발표자료 PDF](presentation/LLM_Project_20221275_이민성.pdf)
+- [최종 발표자료 PPTX](presentation/LLM_Project_20221275_이민성.pptx)
 - [최종 보고서 PDF](report/AgentArena_최종보고서_20221275_이민성.pdf)
 - [최종 보고서 DOCX](report/AgentArena_최종보고서_20221275_이민성.docx)
 - [최종 실험 자동 집계](analysis/final_results/FINAL_RESULTS.md)
+- [재현 안내](docs/REPRODUCIBILITY.md)
 - [관련 연구와 프로젝트 위치](docs/RELATED_WORKS_POSITIONING.md)
 - [실험 재현 범위](docs/FINAL_SUBMISSION_SCOPE.md)

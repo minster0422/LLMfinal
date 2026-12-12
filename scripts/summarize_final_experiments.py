@@ -17,13 +17,10 @@ import matplotlib.pyplot as plt
 
 
 ROOT = Path(__file__).resolve().parents[1]
-RESULT_ROOT = (
-    ROOT
-    / "evidence"
-    / "extracted"
-    / "server_export_20261203_161926"
-    / "results_tree"
-)
+# The clean GitHub submission keeps only the raw JSON files needed for the
+# reported tables.  Point at that public, portable path instead of the private
+# server-export directory used during development.
+RESULT_ROOT = ROOT / "evidence" / "results"
 OUTPUT = ROOT / "analysis" / "final_results"
 
 ORGANIZATION_FILES = [

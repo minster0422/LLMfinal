@@ -1,4 +1,17 @@
-# Agent Arena 실험 증거 보관소
+# Agent Arena 실험 데이터
+
+최종 제출본의 `evidence/results/`에는 보고서와 README의 수치를 다시 계산하는 데 필요한 원본 실행 JSON을 선별해 넣었다. `python reproduce.py`를 실행하면 이 데이터에서 결과표와 그림을 다시 생성한다.
+
+포함된 핵심 파일:
+
+- `granular_comparison_quick_20261129.json`, `granular_comparison_more_20261129.json`: 단독, 고정 역할, 자유 조직 비교
+- `shared_visibility_ablation_20261129.json`, `shared_visibility_ablation_more_20261129.json`: 공유 상태 즉시 갱신과 라운드 지연 비교
+- `granular_free_pilot_20261129.json`, `.jsonl`: 대표 자유 조직 실행과 단계별 기록
+- `final_order_check_20261201.json`: 조건 실행 순서를 바꾼 확인 실험
+
+`evidence/environment/`에는 실제 서버의 Python, GPU, 주요 패키지 정보를 기록했다. 모델 가중치, Hugging Face 캐시, 가상환경은 용량과 배포 조건 때문에 포함하지 않는다.
+
+아래 내용은 로컬 개발 작업 폴더에 보존한 전체 증거 구조에 대한 기록이다. 공개 제출본에는 재현에 필요한 결과와 환경 정보만 포함한다.
 
 이 폴더는 2026년 11월 27일부터 12월 3일까지 진행한 Agent Arena 실험의 원본 다운로드 파일, 해제본, 서버 환경 정보를 보존한다. 모델 가중치, Hugging Face 캐시, 가상환경은 포함하지 않는다.
 
